@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cool girl central</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the Kawaii aesthetic */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Jua&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fef3f8; /* Very Light Pink/White */
+        }
+        .container-bg {
+            background-color: #fde8ef; /* Lighter Pink */
+        }
+        .post-card {
+            background-color: #ffffff; /* White post card */
+            border-left: 5px solid #ec4899; /* Pink accent border */
+        }
+        .main-header {
+            font-family: 'Jua', sans-serif; /* Cute, rounded font for the header */
+        }
+        .pink-button {
+            background-color: #db2777; /* Deep Pink */
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(219, 39, 119, 0.3);
+        }
+        .pink-button:hover {
+            background-color: #c026d3; /* Slightly darker/purple pink on hover */
+            box-shadow: 0 6px 10px -2px rgba(192, 38, 211, 0.4);
+        }
+        .pink-button:disabled {
+            background-color: #f9a8d4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        /* Style for the modals */
+        #loginModal, #replyModal {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .reply-card {
+            background-color: #fff0f5; /* Very light pink for replies */
+        }
+        .like-button {
+            transition: color 0.1s, transform 0.1s;
+        }
+        .like-button:hover {
+            transform: scale(1.1);
+        }
+        .delete-button:hover {
+             text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="min-h-screen container-bg p-4 sm:p-8">
+
+    <!-- Header -->
+    <header class="bg-white p-4 sm:p-6 rounded-3xl shadow-xl mb-8 border-b-4 border-pink-500">
+        <div class="flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="main-header text-4xl sm:text-5xl font-extrabold text-pink-600 mb-2 sm:mb-0">
+                <span class="text-pink-800">🫧</span> cool girl 123
+            </h1>
+            <button id="loginButton" class="pink-button text-sm flex items-center">
+                <span id="userNameDisplay" class="font-bold mr-2">Login</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 1. Login/Name Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center opacity-0 pointer-events-none">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-2xl w-full max-w-sm">
+            <h2 class="text-2xl font-bold text-pink-700 mb-4">Choose Your Name</h2>
+            <p class="text-gray-600 mb-4 text-sm">plsss who r u ???</p>
+            <input type="text" id="usernameInput" placeholder="WHO R U !!!" maxlength="20"
+                   class="w-full p-3 border-2 border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900 mb-4">
+            <button id="saveUsernameButton" class="w-full pink-button">
+                okii come in !
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Reply Modal (Thread Detail View) -->
+    <div id="replyModal" class="fixed inset-0 z-50 bg-black bg-opacity-70 flex items-center justify-center opacity-0 pointer-events-none p-4">
+        <div class="modal-content bg-white p-6 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative">
+            
+            <button onclick="closeModal('replyModal')" class="absolute top-3 right-3 text-pink-500 hover:text-pink-700 text-3xl font-bold">&times;</button>
+            
+            <h2 class="text-3xl font-bold text-pink-700 mb-4 border-b pb-2">Thread Discussion</h2>
+            
+            <!-- Original Thread Content -->
+            <div id="modalThreadContent" class="bg-pink-50 p-4 rounded-xl mb-6 border border-pink-200">
+                <!-- Thread content will be injected here -->
+            </div>
+
+            <!-- Replies Section -->
+            <h3 class="text-xl font-bold text-pink-600 mb-3">Replies (<span id="replyCount">0</span>)</h3>
+            <div id="repliesContainer" class="space-y-4 mb-6 max-h-64 overflow-y-auto p-2">
+                <!-- Replies will be injected here -->
+            </div>
+
+            <!-- Reply Form -->
+            <h3 class="text-xl font-bold text-pink-600 mb-3 border-t pt-4">Post a Reply</h3>
+            <form id="newReplyForm" data-thread-id="-1">
+                <div class="mb-4">
+                    <textarea id="replyContent" rows="3" placeholder="Add your comment here!" required
+                              class="w-full p-3 border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900"></textarea>
+                </div>
+                <div class="mb-4">
+                    <input type="url" id="replyImageUrl" placeholder="image URL (e.g., from Imgur, not local files)"
+                           class="w-full p-3 border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900">
+                </div>
+                <button type="submit" class="w-full pink-button">
+                    Send Reply ✨
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left Column: New Thread Form -->
+        <div class="lg:col-span-1">
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-pink-300 sticky top-4">
+                <h2 class="text-2xl font-bold text-pink-700 mb-4 border-b pb-2 border-pink-200">what do u have to say??</h2>
+                <form id="newThreadForm">
+                    <div class="mb-4">
+                        <label for="threadTitle" class="block text-sm font-medium text-pink-600 mb-1">title</label>
+                        <input type="text" id="threadTitle" placeholder="title yap" required
+                               class="w-full p-3 border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900">
+                    </div>
+                    <div class="mb-4">
+                        <label for="threadContent" class="block text-sm font-medium text-pink-600 mb-1">come onnn</label>
+                        <textarea id="threadContent" rows="4" placeholder="yap yap yap yap" required
+                                  class="w-full p-3 border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <label for="threadImageUrl" class="block text-sm font-medium text-pink-600 mb-1">image URL</label>
+                        <input type="url" id="threadImageUrl" placeholder="paste a link to an image (no local files)"
+                               class="w-full p-3 border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 text-pink-900">
+                    </div>
+                    <button type="submit" id="createThreadBtn" class="w-full pink-button">
+                        post ꒰ᐢ. .ᐢ꒱₊˚⊹
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Threads Container -->
+        <div class="lg:col-span-2">
+            <h2 class="text-2xl font-bold text-pink-700 mb-4 pb-2 border-b border-pink-500">
+                Active Threads
+            </h2>
+            <div id="threadsContainer" class="space-y-6">
+                <!-- Threads will be loaded here by JavaScript -->
+                <div class="p-4 bg-pink-100 text-pink-600 rounded-lg text-center shadow-inner">
+                    No threads yet! Be the first to post!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Forum Logic -->
+    <script>
+        const STORAGE_KEY = 'kawaii_board_threads';
+        const USERNAME_KEY = 'kawaii_board_username';
+        let currentUserName = localStorage.getItem(USERNAME_KEY) || "Anon";
+
+        // --- DOM Elements ---
+        const threadsContainer = document.getElementById('threadsContainer');
+        const newThreadForm = document.getElementById('newThreadForm');
+        const loginModal = document.getElementById('loginModal');
+        const replyModal = document.getElementById('replyModal');
+        const loginButton = document.getElementById('loginButton');
+        const saveUsernameButton = document.getElementById('saveUsernameButton');
+        const usernameInput = document.getElementById('usernameInput');
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const newReplyForm = document.getElementById('newReplyForm');
+
+        // --- Utility Functions ---
+
+        /**
+         * Loads threads from local storage.
+         * @returns {Array} List of thread objects, or an empty array.
+         */
+        function getThreads() {
+            const threadsJson = localStorage.getItem(STORAGE_KEY);
+            return threadsJson ? JSON.parse(threadsJson) : [];
+        }
+
+        /**
+         * Saves the current array of threads back to local storage.
+         * @param {Array} threads - The array of thread objects to save.
+         */
+        function saveThreads(threads) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+        }
+        
+        /**
+         * Finds a thread by its unique ID.
+         * @param {number} threadId - The unique ID (timestamp) of the thread.
+         * @returns {Object|null} The thread object or null.
+         */
+        function findThreadById(threadId) {
+            const threads = getThreads();
+            return threads.find(t => t.id === threadId);
+        }
+
+        /**
+         * Converts a timestamp to a readable date/time string, including the day and time.
+         * @param {number} timestamp - Milliseconds since epoch.
+         * @returns {string} Formatted date string (e.g., "October 18, 2025 at 10:05 PM").
+         */
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString('en-US', {
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit'
+            });
+        }
+        
+        /**
+         * Simple check if a string looks like a URL (not strict).
+         */
+        function isValidImageUrl(url) {
+            return url && (url.startsWith('http://') || url.startsWith('https://'));
+        }
+        
+        // --- Modal Control ---
+        function showModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+        
+        // --- Liking Functionality ---
+
+        /**
+         * Handles incrementing the like count for a specific thread using its unique ID.
+         * @param {number} threadId - The unique ID of the thread.
+         */
+        function handleLikeThread(threadId) {
+            const threads = getThreads();
+            // Find the index of the thread using its ID
+            const threadIndex = threads.findIndex(t => t.id === threadId);
+
+            if (threadIndex !== -1) {
+                threads[threadIndex].likes = (threads[threadIndex].likes || 0) + 1;
+                saveThreads(threads);
+                renderThreads(); // Re-render to show updated count
+            }
+        }
+        
+        // --- Deletion Functionality (Thread) ---
+        
+        /**
+         * Deletes a thread if the current user is the author.
+         * @param {number} threadId - The unique ID of the thread.
+         */
+        function handleDeleteThread(threadId) {
+            const threads = getThreads();
+            const threadToDelete = threads.find(t => t.id === threadId);
+
+            // Safety check: Ensure the thread exists and the current user is the author
+            if (threadToDelete && threadToDelete.username === currentUserName) {
+                
+                // In a real app, this would be replaced with a custom UI confirmation modal.
+                const updatedThreads = threads.filter(t => t.id !== threadId);
+                saveThreads(updatedThreads);
+                renderThreads();
+                
+                // If the delete was successful, close the reply modal if it's open
+                closeModal('replyModal'); 
+            }
+        }
+
+        // --- Deletion Functionality (Reply) (NEW) ---
+        
+        /**
+         * Deletes a specific reply from a thread.
+         * @param {number} threadId - The ID of the parent thread.
+         * @param {number} replyTimestamp - The unique timestamp ID of the reply to delete.
+         */
+        function handleDeleteReply(threadId, replyTimestamp) {
+            const threads = getThreads();
+            const threadIndex = threads.findIndex(t => t.id === threadId);
+
+            if (threadIndex === -1) return;
+
+            const thread = threads[threadIndex];
+            
+            // Find the reply to check authorship
+            const replyToDeleteIndex = thread.replies.findIndex(r => r.timestamp === replyTimestamp);
+
+            if (replyToDeleteIndex !== -1) {
+                const reply = thread.replies[replyToDeleteIndex];
+                
+                // Security check: Only allow deletion if the current user is the author
+                if (reply.username === currentUserName) {
+                    // Filter out the reply based on its unique timestamp ID
+                    thread.replies = thread.replies.filter(r => r.timestamp !== replyTimestamp);
+                    
+                    saveThreads(threads);
+                    
+                    // Re-render replies for the currently open modal
+                    renderReplies(thread);
+                    
+                    // Re-render the main thread list to update reply count
+                    renderThreads();
+                } else {
+                    console.error("Attempted to delete a reply authored by another user.");
+                }
+            }
+        }
+
+
+        // --- Reply Functionality (FIXED) ---
+
+        /**
+         * Renders the replies for the given thread object inside the reply modal.
+         * @param {Object} thread - The thread object.
+         */
+        function renderReplies(thread) {
+            const container = document.getElementById('repliesContainer');
+            const replyCount = document.getElementById('replyCount');
+            container.innerHTML = '';
+            
+            const replies = thread.replies || [];
+            replyCount.textContent = replies.length;
+
+            if (replies.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center italic p-4">No replies yet! Be the first!</p>';
+                return;
+            }
+
+            // Sort replies chronologically (oldest first)
+            replies.sort((a, b) => a.timestamp - b.timestamp);
+
+            replies.forEach(reply => {
+                const replyElement = document.createElement('div');
+                replyElement.className = 'reply-card p-3 rounded-lg shadow-sm border border-pink-100';
+                
+                let imageHtml = '';
+                if (reply.imageUrl && isValidImageUrl(reply.imageUrl)) {
+                    imageHtml = `<img src="${reply.imageUrl}" onerror="this.onerror=null;this.src='https://placehold.co/400x150/f0f0f0/888?text=Image+Failed+to+Load'" class="w-full h-auto max-h-40 object-cover rounded-lg mb-2 border border-pink-300" alt="Post Image">`;
+                }
+
+                const isAuthor = reply.username === currentUserName;
+                const deleteReplyButton = isAuthor ? `
+                    <button class="text-xs text-red-400 hover:text-red-600 font-medium ml-2 delete-button"
+                            onclick="handleDeleteReply(${thread.id}, ${reply.timestamp})" title="Delete your reply">
+                        [Delete]
+                    </button>
+                ` : '';
+
+
+                replyElement.innerHTML = `
+                    ${imageHtml}
+                    <p class="text-gray-700 whitespace-pre-wrap mb-2">${reply.content}</p>
+                    <div class="text-xs text-pink-500 font-mono flex items-center">
+                        <span class="font-bold text-pink-700">${reply.username || 'Anon'}</span> 
+                        @ ${formatTimestamp(reply.timestamp)}
+                        ${deleteReplyButton}
+                    </div>
+                `;
+                container.appendChild(replyElement);
+            });
+            // Scroll to bottom of replies
+            container.scrollTop = container.scrollHeight; 
+        }
+
+        /**
+         * Displays the detail modal for a thread, including its content and replies.
+         * @param {number} threadId - The unique ID of the thread.
+         */
+        function showThreadDetails(threadId) {
+            const thread = findThreadById(threadId);
+            if (!thread) return;
+
+            const modalContent = document.getElementById('modalThreadContent');
+            
+            const isAuthor = thread.username === currentUserName;
+            const deleteButtonHtml = isAuthor ? `
+                <button class="text-red-400 hover:text-red-600 text-sm font-medium ml-4 delete-button" 
+                        onclick="handleDeleteThread(${thread.id})" title="Delete your own thread">
+                    Delete Thread
+                </button>
+            ` : '';
+            
+            let imageHtml = '';
+            if (thread.imageUrl && isValidImageUrl(thread.imageUrl)) {
+                imageHtml = `<img src="${thread.imageUrl}" onerror="this.onerror=null;this.src='https://placehold.co/400x150/f0f0f0/888?text=Image+Failed+to+Load'" class="w-full h-auto max-h-64 object-cover rounded-lg mb-4 border border-pink-300" alt="Thread Image">`;
+            }
+
+            modalContent.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-pink-700 mb-2">${thread.title}</h3>
+                    ${deleteButtonHtml}
+                </div>
+                <div class="text-sm text-pink-600 mb-3 font-mono">
+                    <span class="font-bold text-pink-800">${thread.username || 'Anon'}</span> 
+                    <span class="text-pink-400"> @ ${formatTimestamp(thread.timestamp)}</span>
+                </div>
+                ${imageHtml}
+                <p class="text-pink-800 whitespace-pre-wrap">${thread.content}</p>
+                <div class="mt-3 text-sm font-medium text-pink-500">
+                    💖 ${thread.likes || 0} Likes
+                </div>
+            `;
+            
+            // Set the stable ID on the reply form for submission logic
+            newReplyForm.setAttribute('data-thread-id', threadId);
+            
+            renderReplies(thread);
+            showModal('replyModal');
+        }
+
+        /**
+         * Handles the submission of a new reply.
+         * @param {Event} e - The form submit event.
+         */
+        function handleReplySubmission(e) {
+            e.preventDefault();
+
+            // Retrieve the stable thread ID
+            const threadId = parseInt(newReplyForm.getAttribute('data-thread-id'));
+            const contentInput = document.getElementById('replyContent');
+            const imageUrlInput = document.getElementById('replyImageUrl');
+
+            const content = contentInput.value.trim();
+            if (!content) return; // Don't post empty replies
+
+            const newReply = {
+                content: content,
+                imageUrl: imageUrlInput.value.trim(),
+                username: currentUserName,
+                timestamp: Date.now() 
+            };
+            
+            const threads = getThreads();
+            const threadIndex = threads.findIndex(t => t.id === threadId);
+
+            if (threadIndex !== -1) {
+                // Initialize replies array if it doesn't exist
+                if (!threads[threadIndex].replies) {
+                    threads[threadIndex].replies = [];
+                }
+                threads[threadIndex].replies.push(newReply);
+                saveThreads(threads);
+                
+                // FIX: Re-find the updated thread object to re-render the modal content
+                const updatedThread = findThreadById(threadId);
+                if (updatedThread) {
+                    renderReplies(updatedThread);
+                }
+                
+                // Clear the form
+                contentInput.value = '';
+                imageUrlInput.value = '';
+                
+                // Re-render main list to update reply count
+                renderThreads();
+            }
+        }
+        
+        // --- UI Rendering ---
+
+        /**
+         * Creates the HTML element for a single thread.
+         * @param {Object} thread - The thread data.
+         * @returns {HTMLElement} The styled thread card.
+         */
+        function createThreadElement(thread) {
+            const threadCard = document.createElement('div');
+            threadCard.className = 'post-card p-4 rounded-xl shadow-md transition-all duration-300 hover:shadow-lg';
+
+            const formattedTime = formatTimestamp(thread.timestamp);
+            const displayName = thread.username || 'Anon';
+            const likeCount = thread.likes || 0;
+            const replyCount = (thread.replies || []).length;
+            
+            const isAuthor = thread.username === currentUserName;
+            const deleteButtonHtml = isAuthor ? `
+                <button class="text-red-400 hover:text-red-600 text-sm font-medium ml-4 delete-button" 
+                        onclick="handleDeleteThread(${thread.id})" title="Delete your own thread">
+                    Delete
+                </button>
+            ` : '';
+            
+            let imageHtml = '';
+            if (thread.imageUrl && isValidImageUrl(thread.imageUrl)) {
+                imageHtml = `<img src="${thread.imageUrl}" onerror="this.onerror=null;this.src='https://placehold.co/400x150/f0f0f0/888?text=Image+Failed+to+Load'" class="w-full h-auto max-h-40 object-cover rounded-lg mb-3 border border-pink-300" alt="Post Image">`;
+            }
+
+            threadCard.innerHTML = `
+                <div class="flex justify-between items-start mb-2 border-b border-pink-100 pb-2">
+                    <h3 class="text-xl font-bold text-pink-700 break-words max-w-[80%]">${thread.title}</h3>
+                    ${deleteButtonHtml}
+                </div>
+                <div class="text-sm text-pink-600 mb-3">
+                    <span class="font-bold text-pink-800">${displayName}</span>
+                    <span class="text-pink-400"> @ ${formattedTime}</span>
+                </div>
+                ${imageHtml}
+                <p class="text-gray-700 whitespace-pre-wrap mb-4">${thread.content}</p>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 items-center border-t pt-2 border-pink-100">
+                    <button class="flex items-center text-pink-500 hover:text-pink-700 like-button" data-id="${thread.id}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                        </svg>
+                        <span>${likeCount}</span>
+                    </button>
+                    
+                    <button class="flex items-center text-pink-500 hover:text-pink-700 font-medium" onclick="showThreadDetails(${thread.id})">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z" />
+                        </svg>
+                        <span>${replyCount} Replies</span>
+                    </button>
+                </div>
+            `;
+            
+            // Attach event listener to the LIKES button using the stable ID
+            const likeButton = threadCard.querySelector('.like-button');
+            if (likeButton) {
+                likeButton.addEventListener('click', () => handleLikeThread(thread.id));
+            }
+            
+            return threadCard;
+        }
+
+        /**
+         * Clears the thread container and redraws all threads from storage.
+         */
+        function renderThreads() {
+            const threads = getThreads();
+            // Sort by timestamp newest first (display logic)
+            threads.sort((a, b) => b.timestamp - a.timestamp);
+            
+            threadsContainer.innerHTML = '';
+
+            if (threads.length === 0) {
+                 threadsContainer.innerHTML = `
+                    <div class="p-4 bg-pink-100 text-pink-600 rounded-lg text-center shadow-inner">
+                        No threads yet! Be the first to post!
+                    </div>
+                `;
+                return;
+            }
+
+            threads.forEach(thread => {
+                threadsContainer.appendChild(createThreadElement(thread));
+            });
+        }
+
+        /**
+         * Updates the header button to show the current user's name.
+         */
+        function updateUserNameDisplay() {
+            userNameDisplay.textContent = currentUserName;
+            localStorage.setItem(USERNAME_KEY, currentUserName);
+            usernameInput.value = currentUserName === "Anon" ? "" : currentUserName;
+        }
+
+        // --- Event Handlers ---
+
+        /**
+         * Handles thread submission.
+         * @param {Event} e - The form submit event.
+         */
+        function handleCreateThread(e) {
+            e.preventDefault();
+
+            const titleInput = document.getElementById('threadTitle');
+            const contentInput = document.getElementById('threadContent');
+            const imageUrlInput = document.getElementById('threadImageUrl'); 
+
+            const newThread = {
+                id: Date.now(), // Assign a stable unique ID
+                title: titleInput.value.trim(),
+                content: contentInput.value.trim(),
+                imageUrl: imageUrlInput.value.trim(), 
+                username: currentUserName,
+                timestamp: Date.now(),
+                likes: 0, 
+                replies: [] 
+            };
+
+            // Get existing threads, add the new one, and save
+            const threads = getThreads();
+            threads.push(newThread);
+            saveThreads(threads);
+
+            // Update UI
+            renderThreads();
+            
+            // Clear the form
+            titleInput.value = '';
+            contentInput.value = '';
+            imageUrlInput.value = '';
+        }
+        
+        /**
+         * Handles login/name save button click.
+         */
+        function handleSaveUsername() {
+            let name = usernameInput.value.trim();
+            if (name === "") {
+                name = "Anon";
+            } else {
+                // Simple character limit and cleanup
+                name = name.substring(0, 20); 
+            }
+            currentUserName = name;
+            updateUserNameDisplay();
+            closeModal('loginModal');
+            renderThreads(); // Refresh threads as delete visibility might change
+        }
+
+
+        // --- Make functions globally accessible ---
+        window.showThreadDetails = showThreadDetails;
+        window.handleDeleteThread = handleDeleteThread;
+        window.handleDeleteReply = handleDeleteReply;
+        window.closeModal = closeModal;
+
+
+        // --- Initialization ---
+
+        window.onload = function() {
+            // 1. Initial render of existing threads
+            renderThreads();
+            
+            // 2. Set the initial username display
+            updateUserNameDisplay();
+            
+            // 3. Set up event listeners
+            newThreadForm.addEventListener('submit', handleCreateThread);
+            newReplyForm.addEventListener('submit', handleReplySubmission); 
+            
+            loginButton.addEventListener('click', () => showModal('loginModal'));
+            saveUsernameButton.addEventListener('click', handleSaveUsername);
+            
+            // Allows closing modals by clicking outside
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    closeModal('loginModal');
+                }
+            });
+            replyModal.addEventListener('click', (e) => {
+                if (e.target === replyModal) {
+                    closeModal('replyModal');
+                }
+            });
+        };
+    </script>
+
+</body>
+</html>
